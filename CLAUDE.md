@@ -1129,6 +1129,12 @@ diagram from transporting, wherever in the term it is nested. Only the classes o
 tsncd's `src/`. `obsidian/05-backends/Terms Mirrored in tsncd.md` gives the table and how
 to add a mirror.
 
+tsncd's `src/html_infrastructure/` is the diagram viewer, the camera and the controls
+around a figure, and it is the standard viewer of the lab website. Change how a figure
+is panned, zoomed or controlled there, and nowhere in the website's own copy.
+`obsidian/05-backends/Diagram Viewer.md` describes it and the steps that move the
+website onto it.
+
 When an investigation adds a term that a diagram has to draw, launch an Opus agent to
 implement the tsncd side, as the user ruled on 2026-09-13, while the investigation goes
 on here. Give the agent the Python files that define the terms, the rule that tsncd

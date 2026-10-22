@@ -301,12 +301,18 @@ all-broadcasted form for a message with no `form` key, so a figure sent without 
 is drawn as it was before the setting existed. `DiagramSettings.form` carries the choice
 from a notebook as a `wst.DiagramForm`.
 
-`controls` (default `hidden`) says whether the page draws one row of controls under its
-heading and outside the diagram container. The row holds the selector of variants on a
-page carrying several, then the buttons that switch the form and the theme of the
-figure, then a box holding the wrap width and the buttons of the sizing.
+`controls` (default `hidden`) says whether the page draws, over its figure and outside
+the diagram container, one row of controls, and pans and zooms the figure under it. The
+row holds the selector of variants on a page carrying several, the buttons of the three
+forms, the button of the theme, a box holding the wrap width, the buttons of the sizing,
+the group of the zoom, and, on a page in a frame, a button that opens the figure on a
+page of its own. A page in a frame draws no button of the theme, because its host sets
+the theme.
 [A page that switches its form and its theme](#a-page-that-switches-its-form-and-its-theme)
-describes the buttons. Under `hidden` the whole row is hidden, the selector with it. A
+describes the switch, and
+[A page that pans and zooms its figure](#a-page-that-pans-and-zooms-its-figure) the
+camera. Under `hidden` the whole row is hidden, the selector with it, and the page lays
+its figure out with no camera. A
 notebook sends `shown` unless `DiagramSettings.controls` says `HIDDEN`, and a captured
 image holds no button either way.
 
@@ -664,11 +670,12 @@ again from the same auxiliary information, because a block is keyed by its tag a
 operator by its number, and no form changes either key. The switch reaches the page
 three ways.
 
-- The row of controls under the heading, drawn where the message says
+- The row of controls over the figure, drawn where the message says
   `controls: shown`. The row holds the selector of variants on a page carrying several,
-  one group naming the three forms and one naming the two themes, with the current
-  choice marked, a box holding the wrap width the figure was drawn at, and the
-  buttons Fixed and Dynamic of the sizing.
+  the three forms drawn as the lab website's icons and one button that switches the
+  theme, with the current choice marked, a box holding the wrap width the figure was
+  drawn at, and the buttons Fixed and Dynamic of the sizing. Each control names itself
+  by its hover.
 - The address of the page. The query parameters `form`, `darkMode` (`true` or `false`)
   and `controls` (`shown` or `hidden`) set the form, the theme and the controls of the
   page's own figure, as `displayMode` sets its mode, so a host page holding the figure
@@ -704,8 +711,9 @@ switch then applies to it as to any held figure. A switch asked for before the p
 holds a figure, as a host posting on the load of its iframe asks for one, is stored and
 applied to the page's own message above the query parameters. The relay page switches
 the last term received the same way, and a page inside an inspection box draws no
-controls. `src/advanced_display/displaySelector.ts` draws the row, holds the switch and
-follows the system's theme. The user asked for the switch on 2026-09-26.
+controls. `src/advanced_display/displaySelector.ts` holds the switch and follows the
+system's theme, `src/advanced_display/displayControls.ts` draws the row, and the user
+asked for the switch on 2026-09-26.
 
 The box of the width holds the `width` setting in pixels. A width typed into it
 is applied when the reader presses the enter key or leaves the box, and the
@@ -724,6 +732,29 @@ with its own sizing until the reader presses one, after which every variant is
 drawn with the sizing pressed. The address, a host's message and
 `window.tsncd.display` do not set it. The user asked for the setting on
 2026-09-29.
+
+### A page that pans and zooms its figure
+
+A page whose figure is drawn with `controls: shown` holds the figure in a
+camera, ported on 2026-10-20 from the diagram viewer of the lab website,
+mit-zardini-lab.github.io, into `src/html_infrastructure/`. The row of controls
+stands at the top of the window and the figure fills the rest, which does not
+scroll. The figure is placed by one transform, a scale and an offset. A drag
+with the mouse, the wheel, one finger and the arrow keys pan it. The wheel with
+Ctrl held, a pinch of a touchpad and a pinch of two fingers zoom it about the
+pointer, from 10% to 400%. The group of the zoom in the row holds a button −, a
+slider, the scale on display and a button +. The figure opens at the scale that
+fits the width of the window, never above 100% and never below 60%, and the
+scale on display is a button that returns it there. A pan that cannot move the
+figure, because it already stands at its edge, is left to the browser, so a
+host page scrolls past a frame as it scrolls past any scrolled box. The camera
+draws the figure unscaled while it is drawn, because the renderer measures
+itself on the screen. An inspection box moves into the camera as it opens, so it
+zooms and pans with the figure, beside the point of the figure the pointer
+rested on, as on the lab website. The user chose this on 2026-10-20: "Zoom
+with the figure, imitate the lab website." A message with `controls: hidden` gets no camera, so the lab website,
+which embeds its pages with `controls=hidden` and pans and zooms them from its
+own bridge, holds each figure in one camera.
 
 ### A page that reads its address strictly and reports its state to a host
 
@@ -817,6 +848,54 @@ messages. tsncd's `test/page_choices.test.ts` and `test/host_messages.test.ts` h
 tests. The user asked on 2026-09-27 for links that follow the reader and for an invalid
 link to draw nothing, so that the lab website can hold the page in a frame and supply
 its own toolbar.
+
+### A page whose blocks a host selects
+
+A host page that draws a figure of its own beside a page in a frame can link
+the blocks of the two by title, so the connection between the two can be seen.
+Claude Opus 5.5, effort high, added the messages on 2026-10-20.
+
+A block drawn with its body whose aesthetics carry a title marks the rectangle
+it draws with the attribute `data-tsncd-block-title`, holding the title as it is
+written, in LaTeX. A block too wide for one row of a wrapped figure is drawn in
+several rows, and each part carries the mark.
+
+The host posts to the frame's window:
+
+```json
+{"type": "tsncd-select-block", "title": "\\text{scores}"}
+```
+
+Every rectangle marked with that title is outlined with a stroke in the colour
+of the page's text, every other outline is removed, and the camera pans so that
+the first rectangle stands at the centre of the stage, at the zoom the reader
+chose, held inside the limits of the camera. A `title` of `null` removes every
+outline and leaves the figure where it stands. A title no block carries
+outlines nothing. A message of another type, or a title that is neither a
+string nor `null`, is left to the other listeners and answered with nothing.
+
+A click in the figure, on a block's title or anywhere inside its rectangle,
+chooses the innermost marked block under the pointer, the one of least area. The
+page outlines it and posts to its parent:
+
+```json
+{"type": "tsncd-block-chosen", "title": "\\text{scores}"}
+```
+
+A click that ends a pan of more than 4 pixels, a click inside an inspection box
+or on a control, and a click on no marked block choose nothing. The click is
+read at the window in the capture phase, before the camera restates its
+coordinates in the units of the figure for the inspection boxes. A page opened
+on its own posts nothing and still outlines the block chosen. A host that
+selects a block before the page has drawn sends the message again when the
+page posts `tsncd-state`, which it does after every draw.
+
+The renderer writes the mark through
+[`blockTitleMark.ts`](../../tsncd/src/display/Render/blockTitleMark.ts), and
+[`blockSelection.ts`](../../tsncd/src/html_infrastructure/blockSelection.ts) outlines,
+hit-tests and answers the messages, and
+`cameraGeometry.view_centred_on` is the pan. `test/block_selection.test.ts`
+holds the tests.
 
 ### The figure a page boots with
 
