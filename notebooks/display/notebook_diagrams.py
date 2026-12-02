@@ -11,7 +11,7 @@ Every notebook draws through `show_diagram`. A notebook builds one
     await notebook_diagrams.show_diagram(
         morphism, 'The fused attention core.', settings=DIAGRAMS)
 
-There are six modes:
+There are seven modes:
 
     INLINE   Render a PNG and embed it in the cell output. Use it for the
              run you commit. Takes 166 ms for the transformer figure once the
@@ -32,6 +32,12 @@ There are six modes:
     DUMP     Write the term to JSON under `dump_directory` and print the path.
     LISTING  Print the SSA listing `agent_display` renders, and draw nothing.
              Takes tens of milliseconds and needs no browser.
+    WEBSITE  Display, in the cell's output, the JSON elements HTML would write
+             into a page, under the MIME type `website_figures.FIGURE_MIME_TYPE`,
+             with the caption carried beside them rather than printed.
+             `websites/export_notebook_page.py` executes a notebook in this mode
+             and writes every such output into a live figure of one page holding
+             the whole notebook, per `notebooks/display/website_figures.py`.
     OFF      Skip the diagram. Captions still print, so a notebook run without
              a browser is still a complete run.
 
@@ -46,7 +52,8 @@ redirects to the folder with the query and the hash kept. A figure written by
 `show_diagram` stays one file. Under LISTING each variant's listing is printed
 under its group and title, a derived one through the Python statement of its
 functor. Under DUMP each variant is written to a file of its own. INLINE and
-BROWSER draw the initial variant alone, and OFF prints the caption alone. The
+BROWSER draw the initial variant alone, and OFF prints the caption alone. WEBSITE
+displays every variant as HTML would write them. The
 variants were added by Claude Opus 5.5 (1M context), effort 40, on 2026-09-27,
 and the folder on the same day.
 
@@ -259,6 +266,7 @@ import notebooks.display.notebook_listings as notebook_listings
 import notebooks.display.remember_drawn_blocks as remember_drawn_blocks
 import notebooks.display.tape_naming as tape_naming
 import notebooks.display.tape_presentation as tape_presentation
+import notebooks.display.website_figures as website_figures
 
 TSNCD_DIST_FALLBACK = '../tsncd/dist'
 
@@ -273,6 +281,7 @@ class DiagramMode(enum.Enum):
     HTML = 'html'
     DUMP = 'dump'
     LISTING = 'listing'
+    WEBSITE = 'website'
     OFF = 'off'
 
 
@@ -627,19 +636,26 @@ async def show_diagram(term, caption: str | None = None, *,
     carry linked under `code_link_base`. The default, `OFF`, sends neither.
 
     When `PYNCD_DIAGRAMS` is set, the mode it names is used in place of
-    `settings.mode`.
+    `settings.mode`. Under `WEBSITE` the caption is carried in the figure's output
+    and not printed.
 
     A missing server is reported and stepped over rather than raised, so a run
     with no browser to hand is still a complete run.
     '''
     settings = dataclasses.replace(settings or SETTINGS, **overrides)
     mode = mode_override() or settings.mode
-    if caption:
+    if caption and mode is not DiagramMode.WEBSITE:
         print(caption)
     if mode is DiagramMode.OFF:
         return
     term = present_each_side(term, settings)
     term, settings, auxiliary = package_auxiliary(term, settings)
+
+    if mode is DiagramMode.WEBSITE:
+        website_figures.display_figure_record(
+            website_figure(term, settings, auxiliary, caption))
+        record_bodies_drawn(term, settings)
+        return
 
     if mode is DiagramMode.LISTING:
         print_listing(term, settings)
@@ -894,6 +910,37 @@ def with_package_wordings(
     joined = {**wording_json.table_of(expansion_wording.TEXT),
               **wording_json.table_of(display_wording.TEXT), **first.table}
     return (dataclasses.replace(first, table=joined), *rest)
+
+
+def website_figure(
+    term: standalone_page.Sendable, settings: DiagramSettings,
+    auxiliary: wst.DiagramAuxiliary | None, caption: str | None,
+) -> website_figures.FigureRecord:
+    '''The output `show_diagram` displays under `DiagramMode.WEBSITE`: the elements
+    `save_page` writes into a page, the caption, and the form of the settings.'''
+    message = standalone_page.page_message(
+        term, settings.recycle, settings=page_settings(settings), auxiliary=auxiliary)
+    localisations = standalone_page.page_localisations(
+        auxiliary, with_package_wordings(settings.localisations))
+    elements: dict[str, object] = {standalone_page.EMBEDDED_MESSAGE_ID: message}
+    if localisations is not None:
+        elements[standalone_page.EMBEDDED_LOCALISATIONS_ID] = localisations
+    return website_figures.figure_record(elements, caption, settings.form.value)
+
+
+def website_figure_with_variants(
+    variants: Sequence[PageVariant], settings: DiagramSettings, initial: str,
+    caption: str | None,
+) -> website_figures.FigureRecord:
+    '''The output `show_page_variants` displays under `DiagramMode.WEBSITE`: the
+    element `save_page_folder_with_variants` writes into a page, the caption, and the
+    form of the initial variant.'''
+    check_no_localisations(variants, settings)
+    embedded = standalone_page.embedded_variants(
+        variant_messages(variants, settings), initial)
+    return website_figures.figure_record(
+        {standalone_page.EMBEDDED_VARIANTS_ID: embedded}, caption,
+        str(embedded['settings'].get('form', wst.DiagramForm.ALL_BROADCASTED.value)))
 
 
 def save_page(
@@ -1211,17 +1258,24 @@ async def show_page_variants(
     derived variant being that of the Python statement of its functor applied to
     the term of its source. DUMP writes each variant as LISTING reads it to
     `<dump_directory>/<slug>-<identifier>.json`. INLINE and BROWSER draw the initial
-    variant as `show_diagram` would. OFF prints the caption alone. The mode is read
+    variant as `show_diagram` would. WEBSITE displays every variant in the output of
+    the cell, as HTML writes them, with the caption beside them. OFF prints the
+    caption alone. The mode is read
     from `settings`, and `PYNCD_DIAGRAMS` replaces it as it does in `show_diagram`.
     '''
     initial = initial if initial is not None else first_variant(variants)
     check_page_variants(variants, initial)
     mode = mode_override() or settings.mode
-    if caption:
+    if caption and mode is not DiagramMode.WEBSITE:
         print(caption)
     if mode is DiagramMode.OFF:
         return
     by_identifier = {variant.identifier: variant for variant in variants}
+
+    if mode is DiagramMode.WEBSITE:
+        website_figures.display_figure_record(
+            website_figure_with_variants(variants, settings, initial, caption))
+        return
 
     if mode is DiagramMode.HTML:
         written = save_page_folder_with_variants(variants, slug, settings, initial)

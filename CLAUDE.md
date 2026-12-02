@@ -723,6 +723,11 @@ performance_modeling/
                       The operation count of a broadcast operation and the rates of
                       a GPU, which caching/ reads to compare the placements of a
                       cache. The public copy holds five files.
+linear_attention/     The recurrences of linear attention and its successors as pairs
+                      of a decay and a write, each in its loop over the tokens, its
+                      masked form and its passes of generation carrying the state, the
+                      rewrite that repeats a pass over chunks with its cache read as a
+                      loop variable, and the monoid of the summaries of runs of tokens.
 
 deepseek/             Sparse axes and the sparse expansion.
 advanced_axis_dynamics/
@@ -737,6 +742,9 @@ validations/          Every validator and notebook as a target, the import graph
 agent_display/        A morphism as an SSA listing. Read this rather than display/.
 display/, torch_compile/, websocket_transfer/, data_transfer/
                       Backends. display/ imports nothing above it.
+websites/             A notebook exported as one HTML page whose figures are live tsncd
+                      figures in tsncd's diagram viewer, from
+                      `python websites/export_notebook_page.py`.
 notebooks/            One folder per feature, plus the shared display helpers.
                       notebooks/website/ holds the notebooks of the lab website,
                       and notebooks/classic/, sota/ and caching/ the packages their
@@ -1128,6 +1136,7 @@ diagram from transporting, wherever in the term it is nested. Only the classes o
 `data_structure` folders are mirrored, each folder by the folder of the same path under
 tsncd's `src/`. `obsidian/05-backends/Terms Mirrored in tsncd.md` gives the table and how
 to add a mirror.
+
 
 tsncd's `src/html_infrastructure/` is the diagram viewer, the camera and the controls
 around a figure, and it is the standard viewer of the lab website. Change how a figure

@@ -306,7 +306,8 @@ the diagram container, one row of controls, and pans and zooms the figure under 
 row holds the selector of variants on a page carrying several, the buttons of the three
 forms, the button of the theme, a box holding the wrap width, the buttons of the sizing,
 the group of the zoom, and, on a page in a frame, a button that opens the figure on a
-page of its own. A page in a frame draws no button of the theme, because its host sets
+page of its own. The button is drawn only where the framed page has an address another tab
+can open, so a frame written from `srcdoc` draws none. A page in a frame draws no button of the theme, because its host sets
 the theme.
 [A page that switches its form and its theme](#a-page-that-switches-its-form-and-its-theme)
 describes the switch, and
@@ -874,7 +875,7 @@ outline and leaves the figure where it stands. A title no block carries
 outlines nothing. A message of another type, or a title that is neither a
 string nor `null`, is left to the other listeners and answered with nothing.
 
-A click in the figure, on a block's title or anywhere inside its rectangle,
+Once the host has posted a select message, a click in the figure, on a block's title or anywhere inside its rectangle,
 chooses the innermost marked block under the pointer, the one of least area. The
 page outlines it and posts to its parent:
 
@@ -885,8 +886,7 @@ page outlines it and posts to its parent:
 A click that ends a pan of more than 4 pixels, a click inside an inspection box
 or on a control, and a click on no marked block choose nothing. The click is
 read at the window in the capture phase, before the camera restates its
-coordinates in the units of the figure for the inspection boxes. A page opened
-on its own posts nothing and still outlines the block chosen. A host that
+coordinates in the units of the figure for the inspection boxes. Before the host's first select message a click chooses nothing and outlines nothing, so a page opened on its own, and a page whose host selects no block, answer no click, as the user ruled on 2026-10-22. A host that
 selects a block before the page has drawn sends the message again when the
 page posts `tsncd-state`, which it does after every draw.
 

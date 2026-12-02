@@ -38,6 +38,11 @@ element. Written by Claude Opus 5.5 (1M context), effort 40, on 2026-09-27.
 folder named by the page, and a redirect beside the folder under the name the page had
 as one file. The redirect keeps the query and the hash of the address it was opened at.
 Added by Claude Opus 5.5 (1M context), effort 40, on 2026-09-27.
+
+`page_message` and `page_localisations` return the message and the localisations of a
+page without writing the page. `notebooks/display/website_figures.py` carries them in
+the output of a notebook cell, and `websites/` writes them into the frames of a page
+that holds a whole notebook. Added by Claude Opus 5.5, effort 40, on 2026-10-08.
 '''
 
 import html
@@ -217,23 +222,45 @@ def save_standalone_page(
     switch its descriptions between, the first being the table `auxiliary` was
     written from.
     '''
-    if localisations and auxiliary is None:
-        raise ValueError(
-            f'{len(localisations)} localisations and no auxiliary to localise')
+    message = page_message(target, recycle, settings=settings, auxiliary=auxiliary)
+    embedded = page_localisations(auxiliary, localisations)
+    written = pathlib.Path(path)
+    written.parent.mkdir(parents=True, exist_ok=True)
+    written.write_text(standalone_page(message, dist, embedded), encoding='utf-8')
+    return written
+
+
+def page_message(
+    target: Sendable,
+    recycle: bool = False,
+    *,
+    settings: wst.RenderHandlerSettings | None = None,
+    auxiliary: wst.DiagramAuxiliary | None = None,
+) -> wst.DataUpdate:
+    '''The `dataUpdate` a page written by `save_standalone_page` holds for `target`.
+    `notebooks/display/website_figures.py` carries the same message in the output of
+    a notebook cell, for a page that holds several figures.'''
     morphism = send_morphism.to_morphism(target, recycle=recycle)
-    message: wst.DataUpdate = wst.with_auxiliary({
+    return wst.with_auxiliary({
         'msgType': 'dataUpdate',
         'data': term_json.TermJSONConverter.export_to_json(morphism),
         'settings': settings if settings is not None
         else wst.RenderHandlerSettings(),
     }, auxiliary)
-    embedded = (
-        localise_descriptions.embedded_localisations(auxiliary, localisations)
-        if localisations and auxiliary is not None else None)
-    written = pathlib.Path(path)
-    written.parent.mkdir(parents=True, exist_ok=True)
-    written.write_text(standalone_page(message, dist, embedded), encoding='utf-8')
-    return written
+
+
+def page_localisations(
+    auxiliary: wst.DiagramAuxiliary | None,
+    localisations: Sequence[localise_descriptions.Localisation] = (),
+) -> wst.EmbeddedLocalisations | None:
+    '''The contents of the `tsncd-localisations` element of a page whose message
+    carries `auxiliary`, or `None` where no localisations are given.'''
+    if localisations and auxiliary is None:
+        raise ValueError(
+            f'{len(localisations)} localisations and no auxiliary to localise')
+    if not localisations or auxiliary is None:
+        return None
+    return localise_descriptions.embedded_localisations(auxiliary, localisations)
 
 
 # ==========================================================================
