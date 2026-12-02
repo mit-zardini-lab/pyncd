@@ -7,8 +7,11 @@ from collections.abc import Callable
 
 import algebra.einops_simplification as einops_simplification
 import data_structure.Category as cat
+import data_structure.Numeric as nm
 import data_structure.Operators as ops
+import data_structure.Term as fd
 import performance_modeling.morphism_work as morphism_work
+import term_utilities.term_utilities as tutils
 
 
 type Variable = einops_simplification.IndexVariable
@@ -34,6 +37,38 @@ def rule_for(operator: cat.Operator) -> WorkRule:
             return RULES[operator_type]
     raise morphism_work.UnsupportedWork(
         f"No arithmetic estimate is registered for {type(operator).__name__}")
+
+
+def needs_special_function_unit(subterm: fd.Term) -> bool:
+    '''Whether one numeric operation issues on the special-function unit.
+
+    A logarithm, a power of Euler's number, the cumulative Gaussian, the
+    logistic function, and a power whose exponent is not a non-negative
+    integer, which covers the reciprocal and the square root. A non-negative
+    integer power is repeated multiplication, which the arithmetic unit
+    performs, so `x^{2}` costs one operation where `x^{-1}` costs four.
+    '''
+    match subterm:
+        case nm.Logarithm():
+            return True
+        case nm.Power(base=nm.E):
+            return True
+        case nm.CumulativeGaussian():
+            return True
+        case nm.Sigmoid():
+            return True
+        case nm.Power(exponent=nm.Integer(_value=value)):
+            return value < 0
+        case nm.Power():
+            return True
+    return False
+
+
+def formula_issues_on_special_function_unit(formula: nm.Numeric) -> bool:
+    '''Whether evaluating `formula` reaches the special-function unit anywhere.
+    An `Arithmetic` is costed from its formula rather than from its name, because
+    the name is generated LaTeX and a caller may override it.'''
+    return any(tutils.search(formula, needs_special_function_unit))
 
 
 @register_work(ops.Einops)
@@ -115,7 +150,8 @@ def elementwise_work(
     elif isinstance(operator, ops.AdditionOp):
         operations = float(max(0, len(inputs) - 1))
     elif isinstance(operator, ops.Arithmetic):
-        operations = 1.0
+        operations = (4.0 if formula_issues_on_special_function_unit(operator.formula)
+                      else 1.0)
     else:
         estimates = {"gelu": 8.0, "relu": 1.0, "sigmoid": 4.0,
                      "exp": 4.0, "sqrt": 4.0, "tanh": 4.0}

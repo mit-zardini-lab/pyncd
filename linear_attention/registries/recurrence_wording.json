@@ -1,0 +1,19 @@
+{
+  "name": "Current",
+  "wordings": {
+    "RECURRENT_FORM_DESCRIPTION": "The recurrence of {variant}, computed one token at a time. The state starts at zero, the state after no token. Each iteration of the loop reads the query, the key, the value, the decay and the strength of one token. It updates the state and adds the output of its token at its position of the output over every token.",
+    "ONE_TOKEN_DESCRIPTION": "One iteration of the loop of {variant}. The state at the start of the iteration is multiplied by the decay of the token, updated by the write and read by the query. The updated state is handed to the next iteration.",
+    "RECURRENT_PASS_DESCRIPTION": "A pass of generation of {variant} over the new tokens. The state after the last earlier token is loaded from its cache. The loop runs over the new tokens from that state. The state after the last new token is appended to the cache for the next pass.",
+    "PARALLEL_FORM_DESCRIPTION": "The output of every token of {variant} as an attention over the earlier tokens, with no softmax. The score of a query and an earlier key is multiplied by the decay of the tokens between them. For a recurrence with no decay, that factor is one.",
+    "CUMULATIVE_LOG_DECAY_DESCRIPTION": "The log-decays summed up to every token. Slot i_w of token i_x holds the log-decay of token i_x - i_w. The sum over the slots is the cumulative log-decay L.",
+    "MASKED_ATTENTION_DESCRIPTION": "Every query reads the keys and the values of the earlier tokens through the mask. Each score is multiplied by the decay of the tokens between the query and the key. The output is the sum of the values weighted by the scores.",
+    "EARLIER_TOKENS_DESCRIPTION": "The queries read the earlier tokens through the state loaded from the cache. Each query is first multiplied by the decay since the first new token.",
+    "STATE_AFTER_THE_PASS_DESCRIPTION": "The state after the last new token. The loaded state is multiplied by the decay of the whole pass. The outer product of every new key and its value is multiplied by the decay of the tokens after it and added to the state.",
+    "PARALLEL_PASS_DESCRIPTION": "A pass of generation of {variant} over the new tokens. The new tokens read one another through the masked attention and read the earlier tokens through the state loaded from the cache. The state after the last new token is appended to the cache.",
+    "CHUNK_DESCRIPTION": "One chunk of the sequence, computed by the pass of generation. The state loaded by the pass from its cache is the loop variable carried from the previous chunk. The chunk reads the tokens i_x = |l| i_c + i_l for i_l in l. Its output is written at the same tokens.",
+    "CHUNKWISE_DESCRIPTION": "The sequence computed chunk by chunk. The state appended by one chunk is the state loaded by the next chunk. The cache that carries the state from one pass of generation to the next becomes the loop variable that carries it from one chunk to the next.",
+    "SUMMARY_DESCRIPTION": "The affine map applied to the state by a run of tokens of {variant}. The map multiplies the state by a transition T and adds a write W.",
+    "PRODUCT_DESCRIPTION": "The summary of an earlier run followed by a later run. The product multiplies the two transitions. It multiplies the earlier write by the later transition and adds the later write. The product is associative and its unit is (1, 0), the summary of no token.",
+    "APPLY_DESCRIPTION": "The state after a run of tokens, from the state before the run and the summary of the run."
+  }
+}
