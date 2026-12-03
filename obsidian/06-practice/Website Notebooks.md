@@ -1,6 +1,6 @@
 ---
 tags: [layer/practice, reference]
-code: notebooks/website/, notebooks/website/website_output.py, notebooks/website/rewrite_website_pages.py, notebooks/website/tutorial/derive_training_step.py, notebooks/classic/, notebooks/sota/GLM53/, notebooks/caching/CachedGLM53/, notebooks/sota/KimiK3/, notebooks/sota/MiMoV26Pro/, notebooks/caching/mamba/
+code: notebooks/website/, notebooks/website/website_output.py, notebooks/website/rewrite_website_pages.py, notebooks/website/tutorial/derive_training_step.py, notebooks/classic/, notebooks/sota/GLM53/, notebooks/sota/AmazonErgo/, notebooks/caching/CachedGLM53/, notebooks/sota/KimiK3/, notebooks/sota/MiMoV26Pro/, notebooks/caching/mamba/
 status: evolving
 written: Claude Opus 5.5 (1M context), effort 40, on 2026-09-27.
 ---
@@ -21,10 +21,10 @@ them.
 python validations/run_validations.py --name website
 ```
 
-The eleven notebooks stand in three folders. `tutorial/` holds attention, attention with
+The twelve notebooks stand in three folders. `tutorial/` holds attention, attention with
 weights and a residual connection, multi-head attention and grouped-query attention.
 `classic/` holds the transformer of *Attention Is All You Need*, Mixtral-8x7B and
-DeepSeek-V3. `modern/` holds GLM-5.3, DeepSeek-V4.1-Flash, Kimi K3 and MiMo-V2.6-Pro.
+DeepSeek-V3. `modern/` holds GLM-5.3, DeepSeek-V4.1-Flash, Kimi K3, MiMo-V2.6-Pro and Amazon Ergo.
 Every figure and every page
 draws its model in the CausalSlide form, in which each causal read stands at the copy
 that feeds the keys and the values, per [[Yoneda and Cartesian Tricks]].
@@ -37,13 +37,14 @@ validator, its page and its variants.
 | path | what it holds |
 |---|---|
 | `notebooks/website/tutorial/` | the four tutorial notebooks and their validators, and the modules imported by them: `express_attention.py` builds the four expressions, `derive_training_step.py` derives the training step, `tutorial_pages.py` holds the variants of each page, `tutorial_wording.json` the titles and the descriptions, and `check_gradients_in_torch.py` compares a training step with `torch.autograd` |
-| `notebooks/website/classic/`, `notebooks/website/modern/` | the seven model notebooks and their validators |
+| `notebooks/website/classic/`, `notebooks/website/modern/` | the nine model notebooks and their validators |
 | `notebooks/classic/` | the classic models: a module building each model, a module quantising it, a module deriving its cached pass, a module holding its page variants, a wording file of its block titles and descriptions, `shared_mechanisms.py`, which holds the causal read, the rotation of channel pairs, the broadcast of a box once per head and the residual connection shared by the three models, and `reference_links.py` |
 | `notebooks/sota/GLM53/` | GLM-5.3 from its reference implementation, one module per mechanism, with `validate_glm53.py` and `validate_quantised_glm53.py` |
 | `notebooks/caching/CachedGLM53/` | the cached pass of GLM-5.3, written by hand and derived, per [[Caching Between Passes]] |
 | `notebooks/sota/DeepSeekV41Flash/` | the DeepSeek-V4.1-Flash package of [[SOTA Model Notebooks]] |
 | `notebooks/sota/KimiK3/` | Kimi K3 from the released code of its checkpoint, one module per mechanism |
 | `notebooks/sota/MiMoV26Pro/` | MiMo-V2.6-Pro from the remote code of its checkpoint, one module per mechanism, with the derivation of its cached pass |
+| `notebooks/sota/AmazonErgo/` | Amazon Ergo from `ErgoForCausalLM` of `transformers`, one module per mechanism, with the derivation of its cached pass, its quantised form and `validate_quantised_amazon_ergo.py` |
 | `notebooks/caching/mamba/` | the selective scan of a Mamba layer as a loop over the tokens and its evaluation in `torch.float64`, which the delta-rule scan of Kimi K3 follows, per [[Carrying the State of a Scan Between Passes]] |
 | `notebooks/website/output/` | the pages, one folder per page |
 | `notebooks/website/website_output.py` | the folders holding the pages |
@@ -66,8 +67,10 @@ written under the title in the selector. The pages use three groups.
 | group | variants | what each shows |
 |---|---|---|
 | Pass | Forward, Training | the model as it is written, and the forward pass saving to the tape over the backward pass derived from it, per [[Backpropagation]] |
-| Decode | Quantised, Unquantised | the whole model over every token with no cache, in the quantisations of the released code and in the reals |
-| Cached | Quantised, Unquantised | one pass over the new tokens reading the earlier tokens from caches, derived by `caching/algebra/derive_cached_pass.py`, per [[Deriving Caches by Dragging the New Tokens]] |
+| Decode | Quantised, Unquantised, or one variant for each quantisation level | the whole model over every token with no cache, in the quantisations of the released code and in the reals |
+| Cached | Quantised, Unquantised, or one variant for each quantisation level | one pass over the new tokens reading the earlier tokens from caches, derived by `caching/algebra/derive_cached_pass.py`, per [[Deriving Caches by Dragging the New Tokens]] |
+
+A pass drawn at several quantisation levels carries one variant for each level and one in the reals. `notebooks/display/quantisation_level_variants.py` writes them from a `PassAtEveryLevel`, which names the group, the tuple of `QuantisationLevel`s of [[Quantization]], and how the term, the settings and the detail of a level are found. The identifier of a variant is the identifier of its group, a hyphen and the identifier of its level, as `decode-mxfp4`, and the variant in the reals ends in `unquantised`. The diagram viewer of the lab website reads the levels of a pass from those identifiers. Within one group, every variant sharing the prefix of a variant ending in `-unquantised` is that pass at one level, and the toolbar of the viewer shows one button for the reals and one for each level. A page with one level names it `quantised`, and the toolbar shows it as FP. The variant in the reals is derived from the variant of the first level, so every level of a pass comes off to one model in the reals, and the validator of the model checks that it does. Amazon Ergo is the first page with several levels: BF16, MXFP8 and MXFP4.
 
 A page opens on `decode-quantised` where it has that variant. Each variant carries a wrap
 width of its own, chosen so that every block of the variant is drawn whole, per
@@ -120,7 +123,8 @@ notebooks/website/output/
   classic/    AttentionIsAllYouNeed/index.html            AttentionIsAllYouNeed.html
               DeepSeekV3/index.html                       DeepSeekV3.html
               Mixtral8x7B/index.html                      Mixtral8x7B.html
-  modern/     DeepSeekV41Flash/index.html                 DeepSeekV41Flash.html
+  modern/     AmazonErgo/index.html                       AmazonErgo.html
+              DeepSeekV41Flash/index.html                 DeepSeekV41Flash.html
               GLM53/index.html                            GLM53.html
               KimiK3/index.html                           KimiK3.html
               MiMoV26Pro/index.html                       MiMoV26Pro.html
@@ -182,6 +186,7 @@ model holds a mask operator.
 | `modern/DeepSeekV41Flash.ipynb` | `modern/validate_deepseek_v41_flash.py` | `notebooks/sota/DeepSeekV41Flash/` | Decode, quantised and unquantised, the unquantised variant embedded |
 | `modern/KimiK3.ipynb` | `modern/validate_kimi_k3.py` | `notebooks/sota/KimiK3/`, with `slide_causal_reads.py` and `assemble_page_variants.py` | Decode, in the reals alone, named Unquantised |
 | `modern/MiMoV26Pro.ipynb` | `modern/validate_mimo_v26_pro.py` | `notebooks/sota/MiMoV26Pro/`, with `slide_causal_reads.py`, `derive_cached_mimo_v26_pro.py` and `assemble_page_variants.py` | Decode and Cached, each in the reals alone, named Unquantised |
+| `modern/AmazonErgo.ipynb` | `modern/validate_amazon_ergo.py` | `notebooks/sota/AmazonErgo/`, with `slide_causal_reads.py`, `derive_cached_amazon_ergo.py`, `quantised_whole_model.py`, `released_quantisation_levels.py`, `validate_quantised_amazon_ergo.py` and `assemble_page_variants.py` | Decode and Cached, each in the reals and at the levels BF16, MXFP8 and MXFP4, the unquantised variants derived from the BF16 variants |
 
 The GLM-5.3 notebook draws the model in the CausalSlide, with the read back from each
 query standing once at the copy of the hidden state in every attention mode and once
@@ -216,6 +221,10 @@ name of its axis, and the code name of its size where the size is one named symb
 without computing the expansions of the inspection boxes. The validators of the classic
 models and of GLM-5.3 also check that every named view of every variant opens an
 inspection box, per [[Advanced Display]].
+
+## Copying a page into the lab website
+
+The lab website is the repository `mit-zardini-lab/mit-zardini-lab.github.io`, checked out beside this one. A page is copied byte for byte from `notebooks/website/output/<group>/<Name>/index.html` to `diagrams/<slug>/figure.html` of that repository, with an entry in its `_data/diagrams.yml` and two preview images, `thumbnail.jpg` in the theme the page opens in and `thumbnail-light.jpg` or `thumbnail-dark.jpg` in the other, each 1440 by 900 pixels. `_plugins/diagrams.rb` of the website reads the variants of the page at build time and gathers the levels of each pass in `gather_quantisations`, and `js/diagram-viewer.js` draws the number format buttons. The page of Amazon Ergo was copied on 2026-12-03 as `diagrams/amazon-ergo/`, on a branch that was not pushed.
 
 ## Rewriting a page after a change
 

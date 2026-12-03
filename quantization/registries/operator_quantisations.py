@@ -87,8 +87,23 @@ class ContractionQuantisation(Enum):
     FEWEST_BITS = 'FEWEST_BITS'
 
 
+class ProjectionQuantisation(Enum):
+    '''The quantisation returned by a projection inside a box, where the weight of the
+    projection has no fewer bits than an activation. `AT_THE_WEIGHT` is a projection
+    returning the read quantisation of its weight, and is the default. `ACCUMULATED`
+    is a projection reading its operand at the read quantisation of its weight and
+    returning the accumulator of the product at the scalar quantisation, as
+    `ErgoLinearWithFP32Output` of `transformers` rounds its operand and its weight to
+    the format of the branch and writes FP32 for the router and the output head.
+    Added by Claude Fable 5.2, effort low, on 2026-12-03, for the quantised Amazon
+    Ergo.'''
+    AT_THE_WEIGHT = 'AT_THE_WEIGHT'
+    ACCUMULATED = 'ACCUMULATED'
+
+
 fd.register_enum(ArithmeticQuantisation)
 fd.register_enum(ContractionQuantisation)
+fd.register_enum(ProjectionQuantisation)
 
 
 @dataclass(frozen=True)
@@ -98,10 +113,24 @@ class BoxPolicy:
     quantisation. `integer_results` is the quantisation returned by the box for an
     index, and `None` is the integer quantisation of the policy. `integer_operands`
     is the quantisation required of every index read by the box, for a kernel
-    declaring the datatype of its positions, and `None` requires nothing.'''
+    declaring the datatype of its positions, and `None` requires nothing.
+    `normalisations` is the quantisation read and returned by a normalisation with a
+    learned gain inside the box, and `None` is the activation quantisation. Amazon
+    Ergo holds its hidden state in FP32 between branches computed in BF16, so the
+    normalisations before and after a branch read and return FP32. `operands` is the
+    quantisation required of every real number read by the box, for a module whose
+    caller rounds its operand before the call, as `ErgoDecoderLayer` writes
+    `.to(branch_dtype)` in front of its attention, and `None` requires nothing.
+    `softmax` is the quantisation read and returned by a softmax inside the box, for
+    eager code calling `softmax(..., dtype=torch.float32)` between BF16 operations,
+    and `None` leaves the softmax to `arithmetic`.'''
     results: Quantisation | None = None
     arithmetic: ArithmeticQuantisation = ArithmeticQuantisation.SCALAR
     contractions: ContractionQuantisation = ContractionQuantisation.PROMOTED
+    projections: ProjectionQuantisation = ProjectionQuantisation.AT_THE_WEIGHT
+    normalisations: Quantisation | None = None
+    operands: Quantisation | None = None
+    softmax: Quantisation | None = None
     integer_results: Quantisation | None = None
     integer_operands: Quantisation | None = None
 
@@ -289,7 +318,9 @@ def projected(question: QuantisationQuestion) -> OperatorQuantisation:
     weight at the activation quantisation or with more bits computes at the
     quantisation of the weight, and an operand arriving with fewer bits is read into
     it, which is the `.float()` written by the released code in front of such a
-    projection.
+    projection. Inside a box whose policy names its projections as accumulated, such
+    a projection reads its operand at the quantisation of the weight and returns the
+    scalar quantisation.
     '''
     policy = question.policy
     operator = question.morphism.operator
@@ -305,8 +336,10 @@ def projected(question: QuantisationQuestion) -> OperatorQuantisation:
                 if Quantization.holds_real_numbers(datatype) else None
                 for datatype, carried
                 in zip(question.operand_datatypes(), question.operand_quantisations)))
+    accumulated = (question.box_policy().projections
+                   is ProjectionQuantisation.ACCUMULATED)
     return OperatorQuantisation(
-        results=question.real_results(weight),
+        results=question.real_results(policy.scalars if accumulated else weight),
         operands=question.real_operands(weight))
 
 
@@ -377,7 +410,19 @@ def contracted(question: QuantisationQuestion) -> OperatorQuantisation:
         operands=question.real_operands(promoted))
 
 
-@register(ops.Elementwise, ops.Arithmetic, ops.SoftMax, ops.L1Norm, ops.L2Norm,
+@register(ops.SoftMax)
+def exponentiated_and_normalised(question: QuantisationQuestion) -> OperatorQuantisation:
+    '''A softmax inside a box whose policy names a quantisation for it reads and
+    returns that quantisation. Every other softmax follows the rule of elementwise
+    arithmetic.'''
+    named = question.box_policy().softmax
+    if named is None:
+        return computed_at_the_scalar_quantisation(question)
+    return OperatorQuantisation(
+        results=question.real_results(named), operands=question.real_operands(named))
+
+
+@register(ops.Elementwise, ops.Arithmetic, ops.L1Norm, ops.L2Norm,
           ops.Maximum, ops.Product, ops.ConstantOp, ops.FixedArray,
           ops.GenericOperator, dst.Rotary, dst.YarnRotary)
 def computed_at_the_scalar_quantisation(
@@ -411,15 +456,17 @@ def computed_at_the_scalar_quantisation(
 def normalised(question: QuantisationQuestion) -> OperatorQuantisation:
     '''A normalisation with a learned gain is the released RMSNorm or LayerNorm
     module, which reads a tensor at the activation quantisation, computes in FP32 and
-    returns the quantisation given to it. One without a gain is arithmetic written
-    inline in a module already upcast, so it reads and returns the scalar
-    quantisation.'''
+    returns the quantisation given to it. Inside a box whose policy names a
+    quantisation for its normalisations, the module reads and returns that one. A
+    normalisation without a gain is arithmetic written inline in a module already
+    upcast, so it reads and returns the scalar quantisation.'''
     policy = question.policy
     operator = question.morphism.operator
     if not isinstance(operator, (ops.Normalize, ops.LayerNorm)):
         raise QuantisationRuleMismatch(
             f'{type(operator).__qualname__} is neither a Normalize nor a LayerNorm')
-    quantisation = policy.activations if operator.gain else policy.scalars
+    with_a_gain = question.box_policy().normalisations or policy.activations
+    quantisation = with_a_gain if operator.gain else policy.scalars
     return OperatorQuantisation(
         results=question.real_results(quantisation),
         operands=question.real_operands(quantisation))
@@ -578,7 +625,8 @@ def boxed(question: QuantisationQuestion) -> OperatorQuantisation:
     '''A boxed block returns the quantisation named by the policy for a box of its
     name, and the activation quantisation where the policy names none, because a
     released module returns to the quantisation given to it at its end unless it is
-    one of the few handing FP32 on. The body is a morphism of its own, and
+    one of the few handing FP32 on. It requires of its real operands the quantisation
+    named by the policy of the box, and nothing where the policy names none. The body is a morphism of its own, and
     `quantise_model` descends into it and casts its last operation to the required
     quantisation where the body computes something else.'''
     operator = question.morphism.operator
@@ -591,7 +639,7 @@ def boxed(question: QuantisationQuestion) -> OperatorQuantisation:
     return OperatorQuantisation(
         results=question.results_of(
             policy.box_results(name), box.integer_results or policy.integers),
-        operands=question.operands_of(None, box.integer_operands))
+        operands=question.operands_of(box.operands, box.integer_operands))
 
 
 class QuantisationRuleMismatch(ValueError):

@@ -47,7 +47,8 @@ output/
   classic/    AttentionIsAllYouNeed/index.html            AttentionIsAllYouNeed.html
               DeepSeekV3/index.html                       DeepSeekV3.html
               Mixtral8x7B/index.html                      Mixtral8x7B.html
-  modern/     DeepSeekV41Flash/index.html                 DeepSeekV41Flash.html
+  modern/     AmazonErgo/index.html                       AmazonErgo.html
+              DeepSeekV41Flash/index.html                 DeepSeekV41Flash.html
               GLM53/index.html                            GLM53.html
               KimiK3/index.html                           KimiK3.html
               MiMoV26Pro/index.html                       MiMoV26Pro.html
@@ -111,6 +112,7 @@ the released code does.
 | `modern/DeepSeekV41Flash.ipynb` | `modern/validate_deepseek_v41_flash.py` | `modern/DeepSeekV41Flash/` | Decode, quantised and unquantised; unquantised embedded | `notebooks/sota/DeepSeekV41Flash/` |
 | `modern/KimiK3.ipynb` | `modern/validate_kimi_k3.py` | `modern/KimiK3/` | Decode, in the reals alone, named Unquantised | `notebooks/sota/KimiK3/`, with `slide_causal_reads.py` and `assemble_page_variants.py` |
 | `modern/MiMoV26Pro.ipynb` | `modern/validate_mimo_v26_pro.py` | `modern/MiMoV26Pro/` | Decode and Cached, each in the reals alone, named Unquantised | `notebooks/sota/MiMoV26Pro/`, with `slide_causal_reads.py`, `derive_cached_mimo_v26_pro.py` and `assemble_page_variants.py` |
+| `modern/AmazonErgo.ipynb` | `modern/validate_amazon_ergo.py` | `modern/AmazonErgo/` | Decode and Cached, each in the reals and at the quantisation levels BF16, MXFP8 and MXFP4; unquantised derived from BF16 | `notebooks/sota/AmazonErgo/`, with `slide_causal_reads.py`, `derive_cached_amazon_ergo.py`, `quantised_whole_model.py`, `released_quantisation_levels.py` and `assemble_page_variants.py`, and `notebooks/display/quantisation_level_variants.py` |
 
 The unquantised DeepSeek-V4.1-Flash is embedded. The released code rounds its cached
 latents, the entries of its candidate pool, and the keys and queries of its indexer

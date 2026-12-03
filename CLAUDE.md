@@ -1080,7 +1080,7 @@ Run `validate_repository.py` after moving or renaming anything.
 `python validations/run_validations.py --list --kind validator` lists every validator,
 because they are discovered rather than named here. Among them,
 `para/validate_backward.py` checks derived gradients against `torch.autograd`, and the
-eleven beside the notebooks under `notebooks/website/` run with those notebooks under
+twelve beside the notebooks under `notebooks/website/` run with those notebooks under
 `python validations/run_validations.py --name website`.
 
 tsncd has a runner of the same shape. `npm run validate` in `../tsncd` runs the tests and

@@ -1,0 +1,157 @@
+{
+ "source": "The datatype and the shape of every tensor of Amazon-FMR/Ergo-bf16 at the commit 173c7520f36aca27fd694aeb5835c42b1a182827, read from the headers of its 65 safetensors shards on 2026-12-03. A name holding N stands for the tensor of that name in every layer holding it, and the headers give one datatype and one shape for each such name. The attention and normalisation tensors of layer 0 have the datatypes and shapes of the later layers.",
+ "tensors": {
+  "layers.0.feed_forward.down.weight": {
+   "dtype": "BF16",
+   "shape": [
+    8192,
+    32768
+   ]
+  },
+  "layers.0.feed_forward.up.weight": {
+   "dtype": "BF16",
+   "shape": [
+    32768,
+    8192
+   ]
+  },
+  "layers.N.attention.k_norm.weight": {
+   "dtype": "F32",
+   "shape": [
+    128
+   ]
+  },
+  "layers.N.attention.q_norm.weight": {
+   "dtype": "F32",
+   "shape": [
+    128
+   ]
+  },
+  "layers.N.attention.wo.weight": {
+   "dtype": "BF16",
+   "shape": [
+    8192,
+    8192
+   ]
+  },
+  "layers.N.attention.wqkv.weight": {
+   "dtype": "BF16",
+   "shape": [
+    10240,
+    8192
+   ]
+  },
+  "layers.N.attention_norm.weight": {
+   "dtype": "F32",
+   "shape": [
+    8192
+   ]
+  },
+  "layers.N.feed_forward.down_proj": {
+   "dtype": "BF16",
+   "shape": [
+    256,
+    4096,
+    8192
+   ]
+  },
+  "layers.N.feed_forward.expert_output_norm.scale": {
+   "dtype": "F32",
+   "shape": [
+    256,
+    8192
+   ]
+  },
+  "layers.N.feed_forward.gate_kernel": {
+   "dtype": "BF16",
+   "shape": [
+    8192,
+    256
+   ]
+  },
+  "layers.N.feed_forward.router_bias": {
+   "dtype": "F32",
+   "shape": [
+    256
+   ]
+  },
+  "layers.N.feed_forward.shared_down_proj": {
+   "dtype": "BF16",
+   "shape": [
+    8192,
+    8192
+   ]
+  },
+  "layers.N.feed_forward.shared_expert_output_norm.scale": {
+   "dtype": "F32",
+   "shape": [
+    8192
+   ]
+  },
+  "layers.N.feed_forward.shared_up_proj": {
+   "dtype": "BF16",
+   "shape": [
+    8192,
+    8192
+   ]
+  },
+  "layers.N.feed_forward.up_proj": {
+   "dtype": "BF16",
+   "shape": [
+    256,
+    8192,
+    4096
+   ]
+  },
+  "layers.N.ffn_norm.weight": {
+   "dtype": "F32",
+   "shape": [
+    8192
+   ]
+  },
+  "layers.N.post_attention_norm.weight": {
+   "dtype": "F32",
+   "shape": [
+    8192
+   ]
+  },
+  "layers.N.post_attention_residual.scale": {
+   "dtype": "F32",
+   "shape": [
+    8192
+   ]
+  },
+  "layers.N.post_ffn_norm.weight": {
+   "dtype": "F32",
+   "shape": [
+    8192
+   ]
+  },
+  "layers.N.post_ffn_residual.scale": {
+   "dtype": "F32",
+   "shape": [
+    8192
+   ]
+  },
+  "norm.weight": {
+   "dtype": "F32",
+   "shape": [
+    8192
+   ]
+  },
+  "output.weight": {
+   "dtype": "BF16",
+   "shape": [
+    262144,
+    8192
+   ]
+  },
+  "tok_embeddings.weight": {
+   "dtype": "F32",
+   "shape": [
+    262144,
+    8192
+   ]
+  }
+ }
+}

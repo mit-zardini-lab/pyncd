@@ -1,0 +1,509 @@
+{
+ "source": "feed_forward.router_bias of every mixture of experts, which the reference loads as e_score_correction_bias, read from the header and the data of the named shard of Amazon-FMR/Ergo at the commit 746d7568105afa62f08e88f7632cef007897e1be on 2026-12-02. Every array is F32 of 256 entries.",
+ "layers": [
+  {
+   "layer": 1,
+   "smallest": -0.752694,
+   "largest": 0.040918,
+   "positive": 195,
+   "experts": 256,
+   "shard": "model-00003-of-00065.safetensors"
+  },
+  {
+   "layer": 2,
+   "smallest": -0.214735,
+   "largest": 0.038921,
+   "positive": 178,
+   "experts": 256,
+   "shard": "model-00004-of-00065.safetensors"
+  },
+  {
+   "layer": 3,
+   "smallest": -0.372777,
+   "largest": 0.030119,
+   "positive": 183,
+   "experts": 256,
+   "shard": "model-00005-of-00065.safetensors"
+  },
+  {
+   "layer": 4,
+   "smallest": -0.301686,
+   "largest": 0.078279,
+   "positive": 146,
+   "experts": 256,
+   "shard": "model-00006-of-00065.safetensors"
+  },
+  {
+   "layer": 5,
+   "smallest": -0.293538,
+   "largest": 0.0794,
+   "positive": 152,
+   "experts": 256,
+   "shard": "model-00007-of-00065.safetensors"
+  },
+  {
+   "layer": 6,
+   "smallest": -0.120306,
+   "largest": 0.07454,
+   "positive": 143,
+   "experts": 256,
+   "shard": "model-00008-of-00065.safetensors"
+  },
+  {
+   "layer": 7,
+   "smallest": -0.187134,
+   "largest": 0.054839,
+   "positive": 152,
+   "experts": 256,
+   "shard": "model-00009-of-00065.safetensors"
+  },
+  {
+   "layer": 8,
+   "smallest": -0.337838,
+   "largest": 0.087819,
+   "positive": 141,
+   "experts": 256,
+   "shard": "model-00010-of-00065.safetensors"
+  },
+  {
+   "layer": 9,
+   "smallest": -0.366342,
+   "largest": 0.097863,
+   "positive": 138,
+   "experts": 256,
+   "shard": "model-00011-of-00065.safetensors"
+  },
+  {
+   "layer": 10,
+   "smallest": -0.483649,
+   "largest": 0.115939,
+   "positive": 137,
+   "experts": 256,
+   "shard": "model-00012-of-00065.safetensors"
+  },
+  {
+   "layer": 11,
+   "smallest": -0.20463,
+   "largest": 0.108355,
+   "positive": 132,
+   "experts": 256,
+   "shard": "model-00013-of-00065.safetensors"
+  },
+  {
+   "layer": 12,
+   "smallest": -0.343721,
+   "largest": 0.129218,
+   "positive": 132,
+   "experts": 256,
+   "shard": "model-00014-of-00065.safetensors"
+  },
+  {
+   "layer": 13,
+   "smallest": -0.376847,
+   "largest": 0.145744,
+   "positive": 130,
+   "experts": 256,
+   "shard": "model-00015-of-00065.safetensors"
+  },
+  {
+   "layer": 14,
+   "smallest": -0.182932,
+   "largest": 0.148101,
+   "positive": 129,
+   "experts": 256,
+   "shard": "model-00016-of-00065.safetensors"
+  },
+  {
+   "layer": 15,
+   "smallest": -0.59471,
+   "largest": 0.138747,
+   "positive": 139,
+   "experts": 256,
+   "shard": "model-00017-of-00065.safetensors"
+  },
+  {
+   "layer": 16,
+   "smallest": -0.311632,
+   "largest": 0.120135,
+   "positive": 137,
+   "experts": 256,
+   "shard": "model-00018-of-00065.safetensors"
+  },
+  {
+   "layer": 17,
+   "smallest": -0.412879,
+   "largest": 0.128073,
+   "positive": 137,
+   "experts": 256,
+   "shard": "model-00019-of-00065.safetensors"
+  },
+  {
+   "layer": 18,
+   "smallest": -0.249923,
+   "largest": 0.147938,
+   "positive": 127,
+   "experts": 256,
+   "shard": "model-00020-of-00065.safetensors"
+  },
+  {
+   "layer": 19,
+   "smallest": -0.667991,
+   "largest": 0.102915,
+   "positive": 146,
+   "experts": 256,
+   "shard": "model-00021-of-00065.safetensors"
+  },
+  {
+   "layer": 20,
+   "smallest": -0.324152,
+   "largest": 0.104659,
+   "positive": 146,
+   "experts": 256,
+   "shard": "model-00022-of-00065.safetensors"
+  },
+  {
+   "layer": 21,
+   "smallest": -0.373087,
+   "largest": 0.106438,
+   "positive": 147,
+   "experts": 256,
+   "shard": "model-00023-of-00065.safetensors"
+  },
+  {
+   "layer": 22,
+   "smallest": -0.2209,
+   "largest": 0.114742,
+   "positive": 157,
+   "experts": 256,
+   "shard": "model-00024-of-00065.safetensors"
+  },
+  {
+   "layer": 23,
+   "smallest": -0.305048,
+   "largest": 0.100529,
+   "positive": 155,
+   "experts": 256,
+   "shard": "model-00025-of-00065.safetensors"
+  },
+  {
+   "layer": 24,
+   "smallest": -0.214651,
+   "largest": 0.102442,
+   "positive": 153,
+   "experts": 256,
+   "shard": "model-00026-of-00065.safetensors"
+  },
+  {
+   "layer": 25,
+   "smallest": -0.185839,
+   "largest": 0.099823,
+   "positive": 159,
+   "experts": 256,
+   "shard": "model-00027-of-00065.safetensors"
+  },
+  {
+   "layer": 26,
+   "smallest": -0.274056,
+   "largest": 0.081113,
+   "positive": 163,
+   "experts": 256,
+   "shard": "model-00028-of-00065.safetensors"
+  },
+  {
+   "layer": 27,
+   "smallest": -0.274036,
+   "largest": 0.104289,
+   "positive": 163,
+   "experts": 256,
+   "shard": "model-00029-of-00065.safetensors"
+  },
+  {
+   "layer": 28,
+   "smallest": -0.351879,
+   "largest": 0.09023,
+   "positive": 170,
+   "experts": 256,
+   "shard": "model-00030-of-00065.safetensors"
+  },
+  {
+   "layer": 29,
+   "smallest": -0.289533,
+   "largest": 0.080794,
+   "positive": 167,
+   "experts": 256,
+   "shard": "model-00031-of-00065.safetensors"
+  },
+  {
+   "layer": 30,
+   "smallest": -0.34124,
+   "largest": 0.066241,
+   "positive": 169,
+   "experts": 256,
+   "shard": "model-00032-of-00065.safetensors"
+  },
+  {
+   "layer": 31,
+   "smallest": -0.247497,
+   "largest": 0.089769,
+   "positive": 171,
+   "experts": 256,
+   "shard": "model-00033-of-00065.safetensors"
+  },
+  {
+   "layer": 32,
+   "smallest": -0.304638,
+   "largest": 0.074885,
+   "positive": 168,
+   "experts": 256,
+   "shard": "model-00034-of-00065.safetensors"
+  },
+  {
+   "layer": 33,
+   "smallest": -0.550039,
+   "largest": 0.082096,
+   "positive": 170,
+   "experts": 256,
+   "shard": "model-00035-of-00065.safetensors"
+  },
+  {
+   "layer": 34,
+   "smallest": -0.318224,
+   "largest": 0.084606,
+   "positive": 188,
+   "experts": 256,
+   "shard": "model-00036-of-00065.safetensors"
+  },
+  {
+   "layer": 35,
+   "smallest": -0.366372,
+   "largest": 0.082668,
+   "positive": 176,
+   "experts": 256,
+   "shard": "model-00037-of-00065.safetensors"
+  },
+  {
+   "layer": 36,
+   "smallest": -0.360646,
+   "largest": 0.079759,
+   "positive": 165,
+   "experts": 256,
+   "shard": "model-00038-of-00065.safetensors"
+  },
+  {
+   "layer": 37,
+   "smallest": -0.395404,
+   "largest": 0.067836,
+   "positive": 182,
+   "experts": 256,
+   "shard": "model-00039-of-00065.safetensors"
+  },
+  {
+   "layer": 38,
+   "smallest": -0.370817,
+   "largest": 0.070308,
+   "positive": 178,
+   "experts": 256,
+   "shard": "model-00040-of-00065.safetensors"
+  },
+  {
+   "layer": 39,
+   "smallest": -0.434188,
+   "largest": 0.077065,
+   "positive": 162,
+   "experts": 256,
+   "shard": "model-00041-of-00065.safetensors"
+  },
+  {
+   "layer": 40,
+   "smallest": -0.417156,
+   "largest": 0.075105,
+   "positive": 167,
+   "experts": 256,
+   "shard": "model-00042-of-00065.safetensors"
+  },
+  {
+   "layer": 41,
+   "smallest": -0.560536,
+   "largest": 0.063517,
+   "positive": 176,
+   "experts": 256,
+   "shard": "model-00043-of-00065.safetensors"
+  },
+  {
+   "layer": 42,
+   "smallest": -0.292291,
+   "largest": 0.054017,
+   "positive": 167,
+   "experts": 256,
+   "shard": "model-00044-of-00065.safetensors"
+  },
+  {
+   "layer": 43,
+   "smallest": -0.215135,
+   "largest": 0.061064,
+   "positive": 165,
+   "experts": 256,
+   "shard": "model-00045-of-00065.safetensors"
+  },
+  {
+   "layer": 44,
+   "smallest": -0.402383,
+   "largest": 0.051054,
+   "positive": 191,
+   "experts": 256,
+   "shard": "model-00046-of-00065.safetensors"
+  },
+  {
+   "layer": 45,
+   "smallest": -0.551348,
+   "largest": 0.0696,
+   "positive": 188,
+   "experts": 256,
+   "shard": "model-00047-of-00065.safetensors"
+  },
+  {
+   "layer": 46,
+   "smallest": -0.297113,
+   "largest": 0.056231,
+   "positive": 171,
+   "experts": 256,
+   "shard": "model-00048-of-00065.safetensors"
+  },
+  {
+   "layer": 47,
+   "smallest": -0.362528,
+   "largest": 0.069779,
+   "positive": 175,
+   "experts": 256,
+   "shard": "model-00049-of-00065.safetensors"
+  },
+  {
+   "layer": 48,
+   "smallest": -0.651701,
+   "largest": 0.073508,
+   "positive": 180,
+   "experts": 256,
+   "shard": "model-00050-of-00065.safetensors"
+  },
+  {
+   "layer": 49,
+   "smallest": -0.382906,
+   "largest": 0.048004,
+   "positive": 166,
+   "experts": 256,
+   "shard": "model-00051-of-00065.safetensors"
+  },
+  {
+   "layer": 50,
+   "smallest": -0.372794,
+   "largest": 0.070168,
+   "positive": 183,
+   "experts": 256,
+   "shard": "model-00052-of-00065.safetensors"
+  },
+  {
+   "layer": 51,
+   "smallest": -0.588407,
+   "largest": 0.079481,
+   "positive": 185,
+   "experts": 256,
+   "shard": "model-00053-of-00065.safetensors"
+  },
+  {
+   "layer": 52,
+   "smallest": -0.496058,
+   "largest": 0.0712,
+   "positive": 179,
+   "experts": 256,
+   "shard": "model-00054-of-00065.safetensors"
+  },
+  {
+   "layer": 53,
+   "smallest": -0.301194,
+   "largest": 0.085272,
+   "positive": 177,
+   "experts": 256,
+   "shard": "model-00055-of-00065.safetensors"
+  },
+  {
+   "layer": 54,
+   "smallest": -0.391796,
+   "largest": 0.045192,
+   "positive": 180,
+   "experts": 256,
+   "shard": "model-00056-of-00065.safetensors"
+  },
+  {
+   "layer": 55,
+   "smallest": -0.584354,
+   "largest": 0.062319,
+   "positive": 178,
+   "experts": 256,
+   "shard": "model-00057-of-00065.safetensors"
+  },
+  {
+   "layer": 56,
+   "smallest": -0.338125,
+   "largest": 0.071047,
+   "positive": 175,
+   "experts": 256,
+   "shard": "model-00058-of-00065.safetensors"
+  },
+  {
+   "layer": 57,
+   "smallest": -0.413638,
+   "largest": 0.049443,
+   "positive": 176,
+   "experts": 256,
+   "shard": "model-00059-of-00065.safetensors"
+  },
+  {
+   "layer": 58,
+   "smallest": -0.440372,
+   "largest": 0.053448,
+   "positive": 186,
+   "experts": 256,
+   "shard": "model-00060-of-00065.safetensors"
+  },
+  {
+   "layer": 59,
+   "smallest": -0.418283,
+   "largest": 0.055617,
+   "positive": 177,
+   "experts": 256,
+   "shard": "model-00061-of-00065.safetensors"
+  },
+  {
+   "layer": 60,
+   "smallest": -0.422168,
+   "largest": 0.046748,
+   "positive": 179,
+   "experts": 256,
+   "shard": "model-00062-of-00065.safetensors"
+  },
+  {
+   "layer": 61,
+   "smallest": -0.540982,
+   "largest": 0.059706,
+   "positive": 179,
+   "experts": 256,
+   "shard": "model-00063-of-00065.safetensors"
+  },
+  {
+   "layer": 62,
+   "smallest": -0.569327,
+   "largest": 0.082608,
+   "positive": 161,
+   "experts": 256,
+   "shard": "model-00064-of-00065.safetensors"
+  },
+  {
+   "layer": 63,
+   "smallest": -0.218139,
+   "largest": 0.056014,
+   "positive": 164,
+   "experts": 256,
+   "shard": "model-00065-of-00065.safetensors"
+  }
+ ]
+}

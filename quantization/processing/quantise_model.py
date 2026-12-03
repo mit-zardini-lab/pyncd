@@ -69,6 +69,7 @@ NO_SLOTS: SlotQuantisations = MappingProxyType({})
 
 ArithmeticQuantisation = operator_quantisations.ArithmeticQuantisation
 ContractionQuantisation = operator_quantisations.ContractionQuantisation
+ProjectionQuantisation = operator_quantisations.ProjectionQuantisation
 BoxPolicy = operator_quantisations.BoxPolicy
 DEFAULT_BOX_POLICY = operator_quantisations.DEFAULT_BOX_POLICY
 

@@ -287,3 +287,4 @@ The classic models call the derivation from `notebooks/classic/cached_attention_
 - [[Para Category]] — the cache seeds
 - [[Representing Models]] — the mask written as a read
 - [[Website Notebooks]] — the pages that draw each derived pass
+- `notebooks/caching/ComparingDerivedAndReleasedCaches.ipynb` — the caches of three derivations of Amazon Ergo beside the caches of its reference implementation, with `notebooks/caching/amazon_ergo/compare_derived_and_released_caches.py`
